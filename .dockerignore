@@ -1,0 +1,7 @@
+**/__pycache__/
+**/*.pyc
+project/data/
+project/eval/plots/
+.git/
+*.docx
+*.png

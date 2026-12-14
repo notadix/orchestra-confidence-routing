@@ -1,0 +1,8 @@
+Acme Corp Employee Handbook - Leave Policy (2026)
+
+1. Annual leave: Every full-time employee receives 24 days of paid annual leave per calendar year.
+2. Sick leave: Employees receive 10 days of paid sick leave per year. A medical certificate is required after 3 consecutive days.
+3. Carry over: Up to 5 unused annual leave days may be carried over to the next year. Any extra days expire on 31 March.
+4. Notice: Leave requests longer than 5 days must be submitted at least 14 days in advance to the manager.
+5. Public holidays: Acme observes 12 public holidays per year, which do not count against annual leave.
+6. Probation: New employees serve a 3 month probation and may take at most 2 days of leave during it.

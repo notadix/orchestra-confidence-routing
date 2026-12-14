@@ -1,0 +1,15 @@
+.env
+.env.*
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+~$*
+.claude/
+# runtime data (keep the study results)
+project/data/*.db
+project/data/chroma/
+project/data/backups/
+project/data/*.sqlite*

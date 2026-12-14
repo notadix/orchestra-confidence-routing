@@ -1,0 +1,42 @@
+services:
+  pipeline:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_HOST=http://host.docker.internal:11434
+      - ESCALATION_TIERS=groq
+    env_file:
+      - ../.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # keep history, learned memory, trust and gates across rebuilds, and cache
+      # the embedding model so a new container doesn't re-download it (~80 MB)
+      - orchestra_data:/app/project/data
+      - model_cache:/root/.cache
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - pipeline
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - PIPELINE_URL=http://pipeline:8000/run
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - N8N_SECURE_COOKIE=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - pipeline
+
+volumes:
+  n8n_data:
+  orchestra_data:
+  model_cache:

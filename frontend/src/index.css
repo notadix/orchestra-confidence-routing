@@ -1,0 +1,148 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    font-weight: 340;
+    font-optical-sizing: auto;
+  }
+  ::selection {
+    background: #5a9b8f;
+    color: #0a0806;
+  }
+  *:focus-visible {
+    @apply outline-none ring-1 ring-teal/70;
+  }
+  /* form fields inside a bordered container manage their own focus via focus-within */
+  textarea:focus,
+  textarea:focus-visible,
+  input:focus,
+  input:focus-visible {
+    @apply ring-0 outline-none;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply bg-transparent;
+  }
+  /* lowercase mono label - nav, tags, meta */
+  .label {
+    @apply font-mono lowercase tracking-label text-muted;
+    font-size: 12px;
+  }
+  .display {
+    @apply font-display;
+    font-weight: 500;
+  }
+  .num {
+    @apply font-mono tabular-nums;
+  }
+  .row {
+    @apply flex items-start gap-4 py-5;
+  }
+  /* thin hairline divider between sections */
+  .hairline {
+    @apply border-t border-hair;
+  }
+  /* hand-drawn underline that draws in on hover */
+  .ulink {
+    @apply relative cursor-pointer transition-colors;
+  }
+  .ulink::after {
+    content: "";
+    @apply absolute left-0 -bottom-0.5 h-px w-full bg-teal origin-left;
+    transform: scaleX(0);
+    transition: transform 260ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .ulink:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* chat composer: the rounded wrapper draws the single border, so the textarea
+   must never show its own outline / ring / border (that was the double box) */
+textarea.composer,
+textarea.composer:focus,
+textarea.composer:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* markdown answers */
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md p { margin: 0 0 0.8em; }
+.md strong { font-weight: 600; color: #f0ece5; }
+.md em { font-style: italic; }
+.md h1, .md h2, .md h3, .md h4 {
+  font-family: Fraunces, Georgia, serif; font-weight: 600; color: #f0ece5;
+  margin: 1.2em 0 0.5em; line-height: 1.3;
+}
+.md h1 { font-size: 1.45em; }
+.md h2 { font-size: 1.28em; }
+.md h3 { font-size: 1.12em; }
+.md h4 { font-size: 1em; }
+.md ul, .md ol { margin: 0 0 0.9em; padding-left: 1.4em; }
+.md ul { list-style: disc; }
+.md ol { list-style: decimal; }
+.md li { margin: 0.25em 0; }
+.md li::marker { color: #5fb0a1; }
+.md a { color: #5fb0a1; text-decoration: underline; text-underline-offset: 3px; }
+.md code {
+  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.86em;
+  background: #1a1612; border: 1px solid #221e19; border-radius: 4px; padding: 0.1em 0.35em;
+}
+.md pre {
+  background: #12100c; border: 1px solid #221e19; border-radius: 8px;
+  padding: 0.9em 1em; margin: 0 0 0.9em; overflow-x: auto;
+}
+.md pre code { background: none; border: 0; padding: 0; font-size: 0.84em; line-height: 1.55; }
+.md blockquote { border-left: 2px solid #3f6b63; padding-left: 0.9em; color: #a79f94; margin: 0 0 0.9em; }
+.md hr { border: 0; border-top: 1px solid #221e19; margin: 1.2em 0; }
+.md table { border-collapse: collapse; margin: 0 0 0.9em; font-size: 0.92em; display: block; overflow-x: auto; }
+.md th, .md td { border: 1px solid #332e28; padding: 0.4em 0.7em; text-align: left; }
+.md th { color: #f0ece5; font-weight: 600; background: #12100c; }
+
+@layer utilities {
+  .scroll-thin::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  .scroll-thin::-webkit-scrollbar-thumb {
+    @apply bg-faint rounded-full;
+  }
+  .section {
+    @apply py-12;
+  }
+}
+
+/* people who turn animations off get a still interface */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* "print / save as pdf": the conversation only, on a light page */
+@media print {
+  html, body, #root { height: auto !important; background: #fff !important; }
+  body, .text-fg, .md, .md strong, .md h1, .md h2, .md h3 { color: #111 !important; }
+  .text-muted, .label { color: #444 !important; }
+  .bg-panel, .bg-panel\/60 { background: #fff !important; }
+  .overflow-auto { overflow: visible !important; }
+  .border-hair, .border-faint { border-color: #ccc !important; }
+}

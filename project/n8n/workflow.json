@@ -1,0 +1,97 @@
+{
+  "id": "orchestrationpipe01",
+  "name": "Confidence-Calibrated Adaptive Orchestration - Task Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "run-task",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "run-task"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.PIPELINE_URL || 'http://host.docker.internal:8000/run' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "id": "call-pipeline",
+      "name": "Call Agent Pipeline",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [520, 300],
+      "notes": "POSTs the incoming task to the Python pipeline endpoint (project.serve). Runs Planner -> Executor -> Confidence Router -> Verifier -> (Escalator) and returns the routing decision + audit record. Use host.docker.internal when n8n runs in Docker; use http://localhost:8000/run if n8n runs natively."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.escalated }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "escalation-branch",
+      "name": "Was It Escalated?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [760, 300],
+      "notes": "Branches on the escalation flag so downstream steps (e.g., notify a reviewer for escalated/low-confidence tasks) can differ. Demonstrates that routing decisions drive workflow control."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "respond-escalated",
+      "name": "Respond (Escalated)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1000, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "respond-local",
+      "name": "Respond (Local)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1000, 400]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [[{ "node": "Call Agent Pipeline", "type": "main", "index": 0 }]]
+    },
+    "Call Agent Pipeline": {
+      "main": [[{ "node": "Was It Escalated?", "type": "main", "index": 0 }]]
+    },
+    "Was It Escalated?": {
+      "main": [
+        [{ "node": "Respond (Escalated)", "type": "main", "index": 0 }],
+        [{ "node": "Respond (Local)", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "meta": {
+    "description": "End-to-end n8n workflow: webhook receives a business-workflow task, forwards it to the confidence-gated multi-agent pipeline, branches on whether the task was escalated, and returns the final answer plus the MCP audit record. Import via n8n > Workflows > Import from File."
+  }
+}
